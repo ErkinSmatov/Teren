@@ -101,6 +101,14 @@ class NutritionTargets {
   final double protein;
   final double fat;
 
+  /// Цели по умолчанию, пока профиль не загружен (как на бэкенде).
+  static const fallback = NutritionTargets(
+    calories: 2120,
+    carbs: 200,
+    protein: 150,
+    fat: 80,
+  );
+
   factory NutritionTargets.fromJson(Map<String, dynamic> json) =>
       NutritionTargets(
         calories: (json['calories'] as num).toDouble(),
@@ -193,6 +201,16 @@ class OnboardingData {
       goal == Goal.maintain ? weightKg : (targetWeightKg ?? weightKg);
 
   /// Аргументы `nutrition/computeNutritionTargets`.
+  /// Опыт для бэкенда: если такие тренировки не выбраны — «нет опыта».
+  Experience get _lifting =>
+      training == Training.lifting || training == Training.both
+      ? liftingExperience ?? Experience.none
+      : Experience.none;
+  Experience get _cardio =>
+      training == Training.cardio || training == Training.both
+      ? cardioExperience ?? Experience.none
+      : Experience.none;
+
   Map<String, dynamic> toTargetsArgs() => {
     'sex': sex!.wire,
     'birthDate': birthDate!.millisecondsSinceEpoch.toDouble(),
@@ -202,8 +220,8 @@ class OnboardingData {
     'weeklyWorkouts': weeklyWorkouts!.wire,
     'training': training!.wire,
     'goal': goal!.wire,
-    'liftingExperience': liftingExperience!.wire,
-    'cardioExperience': cardioExperience!.wire,
+    'liftingExperience': _lifting.wire,
+    'cardioExperience': _cardio.wire,
     'weightChangeRate': weightChangeRate,
   };
 
@@ -216,8 +234,8 @@ class OnboardingData {
     'weight': weightKg,
     'weeklyWorkouts': weeklyWorkouts!.wire,
     'activityLevel': activityLevel!.wire,
-    'liftingExperience': liftingExperience!.wire,
-    'cardioExperience': cardioExperience!.wire,
+    'liftingExperience': _lifting.wire,
+    'cardioExperience': _cardio.wire,
     'goalTrack': goalTrack!.wire,
     if (goalTrack == GoalTrack.glucometer)
       'glucometerType': glucometerType!.wire,

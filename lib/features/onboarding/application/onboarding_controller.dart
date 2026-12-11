@@ -33,6 +33,11 @@ enum OnboardingStep {
   bool skip(OnboardingData d) => switch (this) {
     targetWeight || weightChangeRate => d.goal == Goal.maintain,
     glucometerType => d.goalTrack != GoalTrack.glucometer,
+    // Опыт спрашиваем только про те тренировки, которые человек выбрал.
+    liftingExperience =>
+      d.training == Training.none || d.training == Training.cardio,
+    cardioExperience =>
+      d.training == Training.none || d.training == Training.lifting,
     _ => false,
   };
 

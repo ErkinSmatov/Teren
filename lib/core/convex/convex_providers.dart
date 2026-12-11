@@ -83,15 +83,37 @@ Future<void> restoreSession(
   }
 }
 
+/// Ключ живого запроса: имя функции + аргументы.
+///
+/// Аргументы сравниваются по JSON, а не по ссылке: `Map` в Dart равен
+/// только самому себе, и без этого каждый rebuild создавал бы новую подписку.
+class ConvexQuery {
+  ConvexQuery(this.name, [this.args = const {}]) : _argsKey = jsonEncode(args);
+
+  final String name;
+  final Map<String, dynamic> args;
+  final String _argsKey;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ConvexQuery && other.name == name && other._argsKey == _argsKey;
+
+  @override
+  int get hashCode => Object.hash(name, _argsKey);
+}
+
 /// Живой запрос Convex как Riverpod-стрим (аналог `useQuery`).
+/// Переподписывается при смене пользователя.
 ///
 /// ```dart
-/// final profile = ref.watch(convexQueryProvider(('profiles/getProfile:default', {})));
+/// final streak = ref.watch(convexQueryProvider(ConvexQuery('home/getStreak:default')));
 /// ```
 final convexQueryProvider = StreamProvider.autoDispose
-    .family<dynamic, (String, Map<String, dynamic>)>((ref, request) {
-      final (name, args) = request;
-      final sub = ref.watch(convexClientProvider).subscribe(name, args);
+    .family<dynamic, ConvexQuery>((ref, query) {
+      ref.watch(isSignedInProvider);
+      final sub = ref
+          .watch(convexClientProvider)
+          .subscribe(query.name, query.args);
       ref.onDispose(sub.cancel);
       return sub.stream
           // Пока идёт загрузка, Riverpod остаётся в AsyncLoading.
