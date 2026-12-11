@@ -4,7 +4,7 @@
 
 ## Требования
 
-- Flutter 3.38+ (`flutter --version`)
+- Flutter 3.50+ (`flutter --version`), JDK 21 (`flutter config --jdk-dir=...`)
 - Xcode 26+ для iOS, Android Studio для Android
 
 ## Первый запуск
@@ -15,12 +15,6 @@
 ```bash
 flutter pub get
 flutter run --dart-define-from-file=env/dev.json
-```
-
-Если `flutter build apk` падает с ошибкой `25.0.3`, Flutter взял Java 25 из Android Studio, а Gradle 8.14 её не поддерживает. Укажите JDK 21:
-
-```bash
-flutter config --jdk-dir=/Users/<you>/Library/Java/JavaVirtualMachines/corretto-21.0.5/Contents/Home
 ```
 
 ## Структура

@@ -33,18 +33,19 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   dartvex: ^0.4.2
   dartvex_flutter: ^0.4.3
   flutter_secure_storage: ^11.2.0
   flutter_riverpod: ^3.3.2
-  go_router: ^17.5.0
+  go_router: ^18.2.0
   http: ^1.7.0
-  google_fonts: ^8.2.1
+  google_fonts: ^9.0.0
   lucide_icons_flutter: ^4.0.5
-  sentry_flutter: ^9.0.0
+  sentry_flutter: ^10.8.0
   flutter_localizations:
     sdk: flutter
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
