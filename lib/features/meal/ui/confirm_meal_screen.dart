@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -8,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_screen.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/surface_card.dart';
+import '../../add/data/photo_processing.dart';
 import '../data/meal_api.dart';
 import '../domain/meal_draft.dart';
 import 'widgets/grams_stepper.dart';
@@ -16,6 +19,17 @@ import 'widgets/grams_stepper.dart';
 sealed class ConfirmMealSource {
   const ConfirmMealSource();
   const factory ConfirmMealSource.description(String text) = _FromText;
+
+  /// Снимок с камеры или из галереи. [aspect] — пропорции видимой области
+  /// камеры: по ним кадр обрезается так, как его видел человек.
+  const factory ConfirmMealSource.photo(String path, {double? aspect}) =
+      _FromPhoto;
+}
+
+class _FromPhoto extends ConfirmMealSource {
+  const _FromPhoto(this.path, {this.aspect});
+  final String path;
+  final double? aspect;
 }
 
 class _FromText extends ConfirmMealSource {
@@ -40,9 +54,16 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
   bool _detecting = true;
   bool _confirming = false;
   bool _done = false;
+  String? _photoStorageId;
 
   String? get _description => switch (widget.source) {
     _FromText(:final text) => text,
+    _FromPhoto() => null,
+  };
+
+  String? get _photoPath => switch (widget.source) {
+    _FromPhoto(:final path) => path,
+    _FromText() => null,
   };
 
   @override
@@ -56,6 +77,14 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
     try {
       final detected = switch (widget.source) {
         _FromText(:final text) => await api.detectFromText(text),
+        _FromPhoto(:final path, :final aspect) => await api.detectFromPhoto(
+          _photoStorageId = await api.uploadPhoto(
+            await prepareMealPhoto(
+              await File(path).readAsBytes(),
+              aspect: aspect,
+            ),
+          ),
+        ),
       };
       if (!mounted) return;
       setState(() {
@@ -86,6 +115,7 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
             mealName: _mealName,
             items: _items,
             description: _description,
+            photoStorageId: _photoStorageId,
           );
       if (!mounted) return;
       setState(() => _done = true);
@@ -143,17 +173,33 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
       child: AppScreen(
         title: 'Проверьте блюдо',
         onBack: _back,
-        body: _Ingredients(
-          loading: _detecting,
-          items: _items,
-          onRename: (id, name) =>
-              _update(id, (i) => i.copyWith(name: name, clearSearch: true)),
-          onGrams: (id, grams) => _update(id, (i) => i.copyWith(grams: grams)),
-          onRemove: (id) =>
-              setState(() => _items.removeWhere((i) => i.id == id)),
-          onAdd: () => setState(
-            () => _items = [..._items, DraftItem(name: '', grams: 100)],
-          ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_photoPath case final path?) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: Image.file(File(path), fit: BoxFit.cover),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+            _Ingredients(
+              loading: _detecting,
+              items: _items,
+              onRename: (id, name) =>
+                  _update(id, (i) => i.copyWith(name: name, clearSearch: true)),
+              onGrams: (id, grams) =>
+                  _update(id, (i) => i.copyWith(grams: grams)),
+              onRemove: (id) =>
+                  setState(() => _items.removeWhere((i) => i.id == id)),
+              onAdd: () => setState(
+                () => _items = [..._items, DraftItem(name: '', grams: 100)],
+              ),
+            ),
+          ],
         ),
         footer: PrimaryButton(
           label: 'Подтвердить',

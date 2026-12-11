@@ -32,7 +32,7 @@ class _AppTabShellState extends State<AppTabShell> {
 
   void _openOption(AddOption option) {
     setState(() => _addOpen = false);
-    if (option.route == Routes.describe) {
+    if (option.route == Routes.describe || option.route == Routes.camera) {
       context.push(option.route);
       return;
     }

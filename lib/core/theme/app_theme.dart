@@ -32,6 +32,23 @@ abstract final class AppTheme {
         base.textTheme,
       ).apply(bodyColor: c.foreground, displayColor: c.foreground),
       splashFactory: NoSplash.splashFactory,
+      // Лаймовый текст на светлом фоне почти не читается, поэтому
+      // текстовые кнопки и курсор — цвета основного текста.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: c.foreground,
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.base,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: c.foreground,
+        selectionHandleColor: c.foreground,
+      ),
       extensions: [c],
     );
   }

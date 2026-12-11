@@ -1,5 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dartvex/dartvex.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../../../core/convex/convex_auth_provider.dart';
 import '../../../core/convex/convex_providers.dart';
@@ -25,6 +29,93 @@ class MealApi {
       'description': description,
     }),
   );
+
+  /// ИИ распознаёт блюдо на загруженном фото.
+  Future<DetectedMeal> detectFromPhoto(String storageId) => _detect(
+    () => _client.action('meals/analyze/detectMealFromPhoto:default', {
+      'storageId': storageId,
+    }),
+  );
+
+  /// Загружает JPEG в хранилище Convex и возвращает storageId.
+  Future<String> uploadPhoto(Uint8List jpeg) async {
+    try {
+      return await ConvexStorage(_client).uploadFile(
+        uploadUrlAction: 'storage/generateUploadUrl:default',
+        bytes: jpeg,
+        filename: 'meal.jpg',
+        contentType: 'image/jpeg',
+        timeout: const Duration(seconds: 60),
+      );
+    } catch (_) {
+      throw const MealApiException('Не удалось загрузить фото');
+    }
+  }
+
+  /// Создаёт блюдо по штрихкоду. Если продукта ещё нет в нашей базе,
+  /// сначала ищем его в Open Food Facts.
+  Future<String> createFromBarcode(String barcode, {DateTime? eatenAt}) async {
+    try {
+      final known = await _client.query('foods/getFoodByIdentity:default', {
+        'identity': {'source': 'off', 'id': barcode},
+      });
+      final product = known == null ? await _fetchOffProduct(barcode) : null;
+      if (known == null && product == null) {
+        throw const MealApiException('Продукт не найден');
+      }
+      final id = await _client
+          .action('meals/analyze/analyzeMealBarcode:default', {
+            'barcode': barcode,
+            'product': ?product,
+            if (eatenAt != null)
+              'eatenAt': eatenAt.millisecondsSinceEpoch.toDouble(),
+          });
+      return id as String;
+    } on ConvexException catch (e) {
+      throw _humanize(e);
+    }
+  }
+
+  /// Карточка продукта из Open Food Facts: имя и нутриенты на 100 г.
+  Future<Map<String, dynamic>?> _fetchOffProduct(String barcode) async {
+    const lang = 'ru';
+    final uri =
+        Uri.https('world.openfoodfacts.net', '/api/v2/product/$barcode', {
+          'cc': 'ru',
+          'lc': lang,
+          'fields': 'code,product_name,product_name_$lang,brands,nutriments',
+        });
+    final http.Response res;
+    try {
+      res = await http
+          .get(uri, headers: {'User-Agent': 'TerenAI/1.0 (Flutter)'})
+          .timeout(const Duration(seconds: 15));
+    } catch (_) {
+      throw const MealApiException('Нет связи с базой продуктов');
+    }
+    if (res.statusCode == 404) return null;
+    if (res.statusCode != 200) {
+      throw const MealApiException('Нет связи с базой продуктов');
+    }
+    final body = jsonDecode(res.body);
+    if (body is! Map || '${body['status']}' == '0') return null;
+    final p = body['product'];
+    if (p is! Map) return null;
+
+    String? text(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+    final name =
+        text(p['product_name_$lang']) ??
+        text(p['product_name']) ??
+        'Неизвестный продукт';
+    final brands = text(p['brands']);
+    final nutriments = p['nutriments'];
+    return {
+      'name': brands == null ? name : '$brands - $name',
+      'nutriments': nutriments is Map
+          ? Map<String, dynamic>.from(nutriments)
+          : <String, dynamic>{},
+    };
+  }
 
   Future<DetectedMeal> _detect(Future<dynamic> Function() call) async {
     // Детекция без побочных эффектов: при обрыве связи повторяем один раз.

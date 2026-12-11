@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/add/ui/camera_screen.dart';
+import '../../features/meal/ui/barcode_meal_screen.dart';
 import '../../features/add/ui/describe_screen.dart';
 import '../../features/home/ui/home_screen.dart';
 import '../../features/meal/ui/confirm_meal_screen.dart';
@@ -25,7 +27,9 @@ abstract final class Routes {
   static const profile = '/profile';
   static const describe = '/add/describe';
   static const confirmMeal = '/meal/confirm';
+  static const camera = '/add/camera';
   static String meal(String id) => '/meal/$id';
+  static String barcodeMeal(String code) => '/meal/barcode/$code';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -67,6 +71,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Экраны поверх вкладок: панель снизу на них не видна.
       GoRoute(path: Routes.describe, builder: (_, _) => const DescribeScreen()),
+      GoRoute(path: Routes.camera, builder: (_, _) => const CameraScreen()),
+      GoRoute(
+        path: '/meal/barcode/:code',
+        builder: (_, state) =>
+            BarcodeMealScreen(barcode: state.pathParameters['code']!),
+      ),
       GoRoute(
         path: Routes.confirmMeal,
         builder: (_, state) =>
