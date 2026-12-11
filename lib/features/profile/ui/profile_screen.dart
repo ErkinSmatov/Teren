@@ -1,0 +1,23 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../core/convex/convex_providers.dart';
+import '../../../shared/widgets/placeholder_screen.dart';
+
+/// Профиль и настройки. Перенос с новым дизайном — фаза G.
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PlaceholderScreen(
+      icon: LucideIcons.circleUser,
+      title: 'Профиль',
+      child: TextButton(
+        onPressed: () => ref.read(convexClientProvider).logout(),
+        child: const Text('Выйти'),
+      ),
+    );
+  }
+}

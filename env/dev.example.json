@@ -1,0 +1,5 @@
+{
+  "CONVEX_URL": "https://<deployment>.convex.cloud",
+  "SENTRY_DSN": "",
+  "SENTRY_ENVIRONMENT": "development"
+}
