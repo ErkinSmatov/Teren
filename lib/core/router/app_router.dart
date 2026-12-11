@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:dartvex/dartvex.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +9,7 @@ import '../../features/profile/ui/profile_screen.dart';
 import '../../features/tips/ui/tips_screen.dart';
 import '../../shared/widgets/app_tab_shell.dart';
 import '../../shared/widgets/splash_screen.dart';
+import '../../features/profile/data/profile_providers.dart';
 import '../convex/convex_providers.dart';
 
 /// Пути экранов. Аналог файловой структуры expo-router.
@@ -24,37 +22,34 @@ abstract final class Routes {
   static const profile = '/profile';
 }
 
-/// Перерисовывает маршруты, когда меняется состояние входа.
-class _AuthRefresh extends ChangeNotifier {
-  _AuthRefresh(Stream<Object?> stream) {
-    _sub = stream.listen((_) => notifyListeners());
-  }
-  late final StreamSubscription<Object?> _sub;
-
-  @override
-  void dispose() {
-    _sub.cancel();
-    super.dispose();
-  }
-}
-
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final client = ref.watch(convexClientProvider);
-  final refresh = _AuthRefresh(client.authState);
+  // Роутер создаётся один раз; при смене входа или профиля
+  // только пересчитывается redirect.
+  final refresh = ValueNotifier(0);
   ref.onDispose(refresh.dispose);
+  void bump(_, _) => refresh.value++;
+  ref.listen(isAuthLoadingProvider, bump);
+  ref.listen(isSignedInProvider, bump);
+  ref.listen(hasCompletedOnboardingProvider, bump);
 
   return GoRouter(
     initialLocation: Routes.splash,
     refreshListenable: refresh,
-    // Аналог <Stack.Protected guard={isAuthenticated}>.
+    // Аналог <Stack.Protected> и проверки hasCompletedOnboarding.
     redirect: (context, state) {
-      final auth = client.currentAuthState;
       final at = state.matchedLocation;
-      if (auth is AuthLoading) {
-        return at == Routes.splash ? null : Routes.splash;
+      String? go(String path) => at == path ? null : path;
+
+      if (ref.read(isAuthLoadingProvider)) return go(Routes.splash);
+      if (!ref.read(isSignedInProvider)) return go(Routes.onboarding);
+
+      final completed = ref.read(hasCompletedOnboardingProvider);
+      // Вошёл, но профиль ещё грузится. На онбординге остаёмся:
+      // там гость только что вошёл и сохраняет ответы.
+      if (completed == null) {
+        return at == Routes.onboarding ? null : go(Routes.splash);
       }
-      final signedIn = auth is AuthAuthenticated;
-      if (!signedIn) return at == Routes.onboarding ? null : Routes.onboarding;
+      if (!completed) return go(Routes.onboarding);
       if (at == Routes.splash || at == Routes.onboarding) return Routes.home;
       return null;
     },

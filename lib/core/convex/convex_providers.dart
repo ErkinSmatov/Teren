@@ -58,6 +58,20 @@ final authStateProvider = StreamProvider<AuthState<ConvexAuthTokens>>((
   yield* client.authState;
 });
 
+/// Вошёл ли пользователь. Не меняется при обновлении токена.
+final isSignedInProvider = Provider<bool>((ref) {
+  return ref.watch(
+    authStateProvider.select((s) => s.value is AuthAuthenticated),
+  );
+});
+
+/// Идёт ли восстановление или вход.
+final isAuthLoadingProvider = Provider<bool>((ref) {
+  return ref.watch(
+    authStateProvider.select((s) => s.value == null || s.value is AuthLoading),
+  );
+});
+
 /// Восстановить сессию при запуске. Ошибка = сессии нет, это нормально.
 Future<void> restoreSession(
   ConvexClientWithAuth<ConvexAuthTokens> client,

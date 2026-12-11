@@ -27,7 +27,7 @@ flutter run --dart-define-from-file=env/dev.json
 |---|---|
 | expo-router, `app/` | `go_router`, `lib/core/router/app_router.dart` |
 | `useQuery(api.x.y)` | `ref.watch(convexQueryProvider(('x/y:default', {})))` |
-| `useMutation` | `ref.read(convexClientProvider).mutation('x/y:default', {...})` |
+| `useMutation` | `ref.read(convexClientProvider).mutate('x/y:default', {...})` |
 | Context / хуки | Riverpod-провайдеры |
 | `StyleSheet`, палитра | `AppColors` (`context.colors`), `AppTheme` |
 
