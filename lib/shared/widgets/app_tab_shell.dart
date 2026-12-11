@@ -20,6 +20,8 @@ class AppTabShell extends StatefulWidget {
 }
 
 class _AppTabShellState extends State<AppTabShell> {
+  static const _barHeight = 60.0;
+
   bool _addOpen = false;
 
   void _toggleAdd() {
@@ -39,6 +41,7 @@ class _AppTabShellState extends State<AppTabShell> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final bottomPadding = bottomInset > 0 ? bottomInset : 12.0;
 
     return Scaffold(
       extendBody: true,
@@ -51,31 +54,42 @@ class _AppTabShellState extends State<AppTabShell> {
               options: tabAddOptions(isGlucometer: true),
               onSelect: _openOption,
               onClose: _toggleAdd,
-              bottomPadding: 72 + bottomInset,
+              bottomPadding: _barHeight + bottomPadding,
             ),
         ],
       ),
-      bottomNavigationBar: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  c.background.withValues(alpha: 0),
-                  c.background.withValues(alpha: 0.9),
-                ],
+      // Высоту панели задаём явно: иначе Center внутри кнопки «+»
+      // растягивает её на весь экран. Фон (размытие) обрезаем отдельно,
+      // чтобы кнопка «+» могла выступать над панелью.
+      bottomNavigationBar: SizedBox(
+        height: _barHeight + bottomPadding,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          c.background.withValues(alpha: 0),
+                          c.background.withValues(alpha: 0.9),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                14,
-                8,
-                14,
-                bottomInset > 0 ? bottomInset : 12,
-              ),
+            Positioned(
+              left: 14,
+              right: 14,
+              top: 0,
+              height: _barHeight,
               child: Row(
                 children: [
                   _tab(0, LucideIcons.house, 'Главная'),
@@ -88,7 +102,7 @@ class _AppTabShellState extends State<AppTabShell> {
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -134,6 +148,7 @@ class _AddButton extends StatelessWidget {
     return Transform.translate(
       offset: const Offset(0, -16),
       child: Center(
+        heightFactor: 1,
         child: Semantics(
           button: true,
           label: 'Добавить',
