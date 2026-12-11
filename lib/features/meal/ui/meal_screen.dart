@@ -89,6 +89,7 @@ class MealScreen extends ConsumerWidget {
     return AppScreen(
       title: 'Блюдо',
       actions: [
+        if (details?.canFavorite == true) _FavoriteButton(mealId: mealId),
         IconButton(
           tooltip: 'Удалить',
           onPressed: () => _delete(context, ref),
@@ -294,4 +295,67 @@ class _Skeleton extends StatelessWidget {
       borderRadius: BorderRadius.circular(24),
     ),
   );
+}
+
+/// Звёздочка «в избранное». Состояние берётся из подписки, поэтому
+/// после нажатия звезда меняется, когда бэкенд подтвердит изменение.
+class _FavoriteButton extends ConsumerStatefulWidget {
+  const _FavoriteButton({required this.mealId});
+
+  final String mealId;
+
+  @override
+  ConsumerState<_FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends ConsumerState<_FavoriteButton> {
+  bool _pending = false;
+
+  Future<void> _toggle(String? favoriteId) async {
+    if (_pending) return;
+    setState(() => _pending = true);
+    final api = ref.read(mealApiProvider);
+    try {
+      if (favoriteId == null) {
+        await api.addFavorite(widget.mealId);
+      } else {
+        await api.removeFavorite(favoriteId);
+      }
+      if (mounted) {
+        showToast(
+          context,
+          favoriteId == null
+              ? 'Добавлено в избранное'
+              : 'Удалено из избранного',
+        );
+      }
+    } on MealApiException catch (e) {
+      if (mounted) showToast(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _pending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(
+      convexQueryProvider(
+        ConvexQuery('favorites/getMealFavorite:default', {
+          'mealId': widget.mealId,
+        }),
+      ),
+    );
+    final favoriteId = async.value as String?;
+    final isFavorite = favoriteId != null;
+    final c = context.colors;
+    return IconButton(
+      tooltip: isFavorite ? 'Убрать из избранного' : 'В избранное',
+      onPressed: async.hasValue && !_pending ? () => _toggle(favoriteId) : null,
+      // В Lucide нет закрашенной звезды, поэтому для «в избранном»
+      // берём закрашенную из Material.
+      icon: isFavorite
+          ? Icon(Icons.star_rounded, size: 24, color: c.amber)
+          : Icon(LucideIcons.star, size: 20, color: c.foreground),
+    );
+  }
 }

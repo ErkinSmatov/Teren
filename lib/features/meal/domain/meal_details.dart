@@ -32,16 +32,28 @@ class MealItemRow {
 
 /// Блюдо целиком: шапка из `meals` и ингредиенты из `mealItems`.
 class MealDetails {
-  const MealDetails({required this.meal, required this.items});
+  const MealDetails({
+    required this.meal,
+    required this.items,
+    this.confirmedCount = 0,
+  });
 
   final Meal meal;
   final List<MealItemRow> items;
+
+  /// Сколько ингредиентов человек подтвердил. Без них блюдо
+  /// нельзя сохранить в избранное: нечего будет повторить.
+  final int confirmedCount;
+
+  bool get canFavorite => isDone && confirmedCount > 0;
 
   bool get isError => meal.status == 'error';
   bool get isDone => meal.status == 'done';
 
   factory MealDetails.fromJson(Map<String, dynamic> j) => MealDetails(
     meal: Meal.fromJson(Map<String, dynamic>.from(j['meal'] as Map)),
+    confirmedCount:
+        ((j['meal'] as Map)['confirmedItems'] as List?)?.length ?? 0,
     items: [
       for (final i in (j['mealItems'] as List? ?? const []))
         MealItemRow.fromJson(Map<String, dynamic>.from(i as Map)),

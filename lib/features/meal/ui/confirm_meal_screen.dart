@@ -24,6 +24,14 @@ sealed class ConfirmMealSource {
   /// камеры: по ним кадр обрезается так, как его видел человек.
   const factory ConfirmMealSource.photo(String path, {double? aspect}) =
       _FromPhoto;
+
+  /// Блюдо из избранного: ИИ не нужен, ингредиенты уже известны.
+  const factory ConfirmMealSource.favorite(String favoriteId) = _FromFavorite;
+}
+
+class _FromFavorite extends ConfirmMealSource {
+  const _FromFavorite(this.favoriteId);
+  final String favoriteId;
 }
 
 class _FromPhoto extends ConfirmMealSource {
@@ -56,14 +64,17 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
   bool _done = false;
   String? _photoStorageId;
 
+  /// Фото избранного блюда приходит ссылкой с бэкенда.
+  String? _photoUrl;
+
   String? get _description => switch (widget.source) {
     _FromText(:final text) => text,
-    _FromPhoto() => null,
+    _FromPhoto() || _FromFavorite() => null,
   };
 
   String? get _photoPath => switch (widget.source) {
     _FromPhoto(:final path) => path,
-    _FromText() => null,
+    _FromText() || _FromFavorite() => null,
   };
 
   @override
@@ -75,6 +86,21 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
   Future<void> _detect() async {
     final api = ref.read(mealApiProvider);
     try {
+      if (widget.source case _FromFavorite(:final favoriteId)) {
+        final favorite = await api.getFavorite(favoriteId);
+        if (favorite == null) {
+          return _leaveWithError('Блюдо не найдено в избранном');
+        }
+        if (!mounted) return;
+        setState(() {
+          _mealName = favorite.name;
+          _items = favorite.toDraft();
+          _photoStorageId = favorite.photoStorageId;
+          _photoUrl = favorite.photoUrl;
+          _detecting = false;
+        });
+        return;
+      }
       final detected = switch (widget.source) {
         _FromText(:final text) => await api.detectFromText(text),
         _FromPhoto(:final path, :final aspect) => await api.detectFromPhoto(
@@ -85,6 +111,7 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
             ),
           ),
         ),
+        _FromFavorite() => throw StateError('обработано выше'),
       };
       if (!mounted) return;
       setState(() {
@@ -176,12 +203,19 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_photoPath case final path?) ...[
+            if (_photoPath != null || _photoUrl != null) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(24),
                 child: AspectRatio(
                   aspectRatio: 4 / 3,
-                  child: Image.file(File(path), fit: BoxFit.cover),
+                  child: _photoPath != null
+                      ? Image.file(File(_photoPath!), fit: BoxFit.cover)
+                      : Image.network(
+                          _photoUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              ColoredBox(color: context.colors.muted),
+                        ),
                 ),
               ),
               const SizedBox(height: 20),

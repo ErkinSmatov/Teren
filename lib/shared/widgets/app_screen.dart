@@ -37,35 +37,44 @@ class AppScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
+            // Заголовок всегда по центру экрана, сколько бы кнопок
+            // ни было справа.
             SizedBox(
               height: 52,
-              child: Row(
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  const SizedBox(width: 4),
-                  IconButton(
-                    onPressed: onBack ?? () => context.pop(),
-                    icon: const Icon(LucideIcons.chevronLeft),
-                    tooltip: 'Назад',
-                  ),
-                  Expanded(
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                  // Center растягивает Stack на всю ширину экрана.
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 100),
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                  // Симметрия с кнопкой «назад», чтобы заголовок был по центру.
-                  SizedBox(
-                    width: 52,
+                  Positioned(
+                    left: 4,
+                    child: IconButton(
+                      onPressed: onBack ?? () => context.pop(),
+                      icon: const Icon(LucideIcons.chevronLeft),
+                      tooltip: 'Назад',
+                    ),
+                  ),
+                  Positioned(
+                    right: 4,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
                       children: actions,
                     ),
                   ),
-                  const SizedBox(width: 4),
                 ],
               ),
             ),

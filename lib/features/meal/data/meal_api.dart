@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/convex/convex_auth_provider.dart';
 import '../../../core/convex/convex_providers.dart';
+import '../domain/favorite.dart';
 import '../domain/meal_draft.dart';
 
 /// Ошибка, понятная человеку.
@@ -169,12 +170,48 @@ class MealApi {
     {'mealId': mealId},
   );
 
-  MealApiException _humanize(ConvexException e) {
+  /// Сохранённое блюдо из избранного (одним запросом, без подписки).
+  Future<Favorite?> getFavorite(String favoriteId) async {
+    final v = await _client.query('favorites/getFavorite:default', {
+      'favoriteId': favoriteId,
+    });
+    return v == null ? null : Favorite.fromJson(Map<String, dynamic>.from(v));
+  }
+
+  /// Добавляет блюдо в избранное и возвращает id записи.
+  Future<String> addFavorite(String mealId) async {
+    try {
+      final id = await _client.mutate('favorites/addFavoriteFromMeal:default', {
+        'mealId': mealId,
+      });
+      return id as String;
+    } on ConvexException catch (e) {
+      throw _humanize(e, fallback: 'Не удалось обновить избранное');
+    }
+  }
+
+  Future<void> removeFavorite(String favoriteId) async {
+    try {
+      await _client.mutate('favorites/removeFavorite:default', {
+        'favoriteId': favoriteId,
+      });
+    } on ConvexException catch (e) {
+      throw _humanize(e, fallback: 'Не удалось обновить избранное');
+    }
+  }
+
+  MealApiException _humanize(
+    ConvexException e, {
+    String fallback = 'Ошибка при анализе блюда',
+  }) {
     final data = e.data;
     if (data is Map && data['kind'] == 'RateLimited') {
       return const MealApiException('Вы достигли дневного лимита функций ИИ.');
     }
-    return const MealApiException('Ошибка при анализе блюда');
+    if (data is Map && data['code'] == 'FAVORITES_LIMIT') {
+      return const MealApiException('В избранном может быть не больше 50 блюд');
+    }
+    return MealApiException(fallback);
   }
 }
 
