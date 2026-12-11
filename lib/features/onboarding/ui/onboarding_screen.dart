@@ -10,6 +10,7 @@ import 'steps/date_step.dart';
 import 'steps/plan_steps.dart';
 import 'steps/rate_step.dart';
 import 'steps/wheel_step.dart';
+import '../../../shared/widgets/primary_button.dart';
 
 /// Онбординг: приветствие, вопросы по одному на экран, расчёт плана,
 /// имя и сохранение. Вся логика — в [OnboardingController].
@@ -93,7 +94,7 @@ class OnboardingScreen extends ConsumerWidget {
               if (showNext)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: _PrimaryButton(
+                  child: PrimaryButton(
                     label:
                         state.step == OnboardingStep.name &&
                             state.data.name.trim().isEmpty
@@ -370,29 +371,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return FilledButton(
-      style: FilledButton.styleFrom(
-        backgroundColor: c.primary,
-        foregroundColor: c.primaryForeground,
-        disabledBackgroundColor: c.secondary.withValues(alpha: 0.4),
-        minimumSize: const Size.fromHeight(56),
-        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-      ),
-      onPressed: onPressed,
-      child: Text(label),
-    );
-  }
-}
-
 class _Welcome extends StatelessWidget {
   const _Welcome({required this.onStart});
 
@@ -439,7 +417,7 @@ class _Welcome extends StatelessWidget {
                 ),
               ),
               const Spacer(flex: 2),
-              _PrimaryButton(label: 'Начать', onPressed: onStart),
+              PrimaryButton(label: 'Начать', onPressed: onStart),
             ],
           ),
         ),

@@ -95,7 +95,10 @@ class _MealCard extends StatelessWidget {
               spacing: 8,
               children: [
                 _Thumbnail(meal: meal, targetKcal: targetKcal),
-                Text(time, style: TextStyle(fontSize: 12, color: c.mutedForeground)),
+                Text(
+                  time,
+                  style: TextStyle(fontSize: 12, color: c.mutedForeground),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -105,15 +108,33 @@ class _MealCard extends StatelessWidget {
                     meal.name ?? 'Блюдо без названия',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
             const Spacer(),
             Row(
               spacing: 12,
               children: [
-                _MacroValue(LucideIcons.beef, c.protein, m.protein, meal.isProcessing),
-                _MacroValue(LucideIcons.wheat, c.carb, m.carbs, meal.isProcessing),
-                _MacroValue(LucideIcons.droplet, c.fat, m.fat, meal.isProcessing),
+                _MacroValue(
+                  LucideIcons.beef,
+                  c.protein,
+                  m.protein,
+                  meal.isProcessing,
+                ),
+                _MacroValue(
+                  LucideIcons.wheat,
+                  c.carb,
+                  m.carbs,
+                  meal.isProcessing,
+                ),
+                _MacroValue(
+                  LucideIcons.droplet,
+                  c.fat,
+                  m.fat,
+                  meal.isProcessing,
+                ),
               ],
             ),
           ],

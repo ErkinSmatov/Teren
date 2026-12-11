@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/home_providers.dart';
 import '../domain/meal.dart';
@@ -66,8 +68,8 @@ class HomeScreen extends ConsumerWidget {
                 DaySelector(weekTotals: weekTotals),
                 RecentMeals(
                   meals: dayMeals,
-                  onAdd: () => soon('Добавление блюда'),
-                  onOpen: (_) => soon('Карточка блюда'),
+                  onAdd: () => context.push(Routes.describe),
+                  onOpen: (meal) => context.push(Routes.meal(meal.id)),
                 ),
                 CalorieCard(eaten: totals.macros, targets: targets),
                 const SizedBox(height: 18),

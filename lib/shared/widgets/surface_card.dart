@@ -12,12 +12,14 @@ class SurfaceCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(14),
     this.width,
     this.gradient,
+    this.radius = 24,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double? width;
   final Gradient? gradient;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class SurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: gradient == null ? c.base : null,
         gradient: gradient,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           color: dark ? c.secondary.withValues(alpha: 0.08) : c.secondary,
           width: 0.5,
@@ -105,7 +107,9 @@ class _PressableState extends State<Pressable> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
+        onTapDown: widget.onTap == null
+            ? null
+            : (_) => setState(() => _down = true),
         onTapUp: (_) => setState(() => _down = false),
         onTapCancel: () => setState(() => _down = false),
         child: AnimatedOpacity(

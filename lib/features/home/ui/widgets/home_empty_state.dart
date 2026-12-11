@@ -20,7 +20,11 @@ class HomeEmptyState extends StatelessWidget {
         spacing: 8,
         children: [
           if (onTap != null)
-            Icon(LucideIcons.circleFadingPlus, size: 28, color: c.mutedForeground),
+            Icon(
+              LucideIcons.circleFadingPlus,
+              size: 28,
+              color: c.mutedForeground,
+            ),
           Text(
             text,
             textAlign: TextAlign.center,

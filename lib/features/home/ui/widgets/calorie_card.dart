@@ -27,12 +27,16 @@ class CalorieCard extends StatelessWidget {
     required this.targets,
     this.steps = 0,
     this.distanceMeters = 0,
+    this.showActivity = true,
   });
 
   final Macros eaten;
   final NutritionTargets targets;
   final int steps;
   final double distanceMeters;
+
+  /// Шаги имеют смысл для дня, а не для одного блюда.
+  final bool showActivity;
 
   @override
   Widget build(BuildContext context) {
@@ -143,44 +147,49 @@ class CalorieCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               _Total(label: 'Всего', value: targets.calories),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Column(
-                    spacing: 6,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _thousands(steps),
-                            style: AppTheme.numeric(size: 12),
-                          ),
-                          Icon(
-                            LucideIcons.footprints,
-                            size: 20,
-                            color: c.foreground.withValues(alpha: 0.65),
-                          ),
-                          Text(
-                            '${(distanceMeters / 1000).toStringAsFixed(1).replaceAll('.', ',')} км',
-                            style: AppTheme.numeric(
-                              size: 12,
-                              weight: FontWeight.w400,
-                            ).copyWith(color: c.foreground.withValues(alpha: 0.45)),
-                          ),
-                        ],
-                      ),
-                      _GradientBar(
-                        value: ratio(steps.toDouble(), _stepsGoal.toDouble()),
-                        gradient: _stepsGradient,
-                        track: track,
-                        trackHeight: 6,
-                        fillHeight: 6,
-                      ),
-                    ],
+              if (showActivity)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Column(
+                      spacing: 6,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              _thousands(steps),
+                              style: AppTheme.numeric(size: 12),
+                            ),
+                            Icon(
+                              LucideIcons.footprints,
+                              size: 20,
+                              color: c.foreground.withValues(alpha: 0.65),
+                            ),
+                            Text(
+                              '${(distanceMeters / 1000).toStringAsFixed(1).replaceAll('.', ',')} км',
+                              style:
+                                  AppTheme.numeric(
+                                    size: 12,
+                                    weight: FontWeight.w400,
+                                  ).copyWith(
+                                    color: c.foreground.withValues(alpha: 0.45),
+                                  ),
+                            ),
+                          ],
+                        ),
+                        _GradientBar(
+                          value: ratio(steps.toDouble(), _stepsGoal.toDouble()),
+                          gradient: _stepsGradient,
+                          track: track,
+                          trackHeight: 6,
+                          fillHeight: 6,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              if (!showActivity) const Spacer(),
               _Total(label: 'Съедено', value: eaten.calories, alignEnd: true),
             ],
           ),
@@ -208,10 +217,7 @@ class _ValueOfTarget extends StatelessWidget {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(
-            text: '${value.round()}',
-            style: AppTheme.numeric(size: 20),
-          ),
+          TextSpan(text: '${value.round()}', style: AppTheme.numeric(size: 20)),
           TextSpan(
             text: '/${target.round()}',
             style: AppTheme.numeric(
@@ -226,7 +232,11 @@ class _ValueOfTarget extends StatelessWidget {
 }
 
 class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.value, this.alignEnd = false});
+  const _Total({
+    required this.label,
+    required this.value,
+    this.alignEnd = false,
+  });
 
   final String label;
   final double value;

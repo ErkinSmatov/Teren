@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/add/ui/describe_screen.dart';
 import '../../features/home/ui/home_screen.dart';
+import '../../features/meal/ui/confirm_meal_screen.dart';
+import '../../features/meal/ui/meal_screen.dart';
 import '../../features/maps/ui/maps_screen.dart';
 import '../../features/onboarding/ui/onboarding_screen.dart';
 import '../../features/profile/ui/profile_screen.dart';
@@ -20,6 +23,9 @@ abstract final class Routes {
   static const maps = '/maps';
   static const tips = '/tips';
   static const profile = '/profile';
+  static const describe = '/add/describe';
+  static const confirmMeal = '/meal/confirm';
+  static String meal(String id) => '/meal/$id';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -58,6 +64,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.onboarding,
         builder: (_, _) => const OnboardingScreen(),
+      ),
+      // Экраны поверх вкладок: панель снизу на них не видна.
+      GoRoute(path: Routes.describe, builder: (_, _) => const DescribeScreen()),
+      GoRoute(
+        path: Routes.confirmMeal,
+        builder: (_, state) =>
+            ConfirmMealScreen(source: state.extra! as ConfirmMealSource),
+      ),
+      GoRoute(
+        path: '/meal/:id',
+        builder: (_, state) => MealScreen(mealId: state.pathParameters['id']!),
       ),
       // Нижние вкладки. Каждая ветка хранит свой стек навигации.
       StatefulShellRoute.indexedStack(

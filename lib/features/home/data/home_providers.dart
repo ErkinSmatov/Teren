@@ -15,13 +15,19 @@ class WeekBounds {
   /// Начала 8 суток (7 дней + конец недели) в мс — формат бэкенда.
   List<int> get dayStartsMs => [
     for (var i = 0; i <= 7; i++)
-      DateTime(monday.year, monday.month, monday.day + i).millisecondsSinceEpoch,
+      DateTime(
+        monday.year,
+        monday.month,
+        monday.day + i,
+      ).millisecondsSinceEpoch,
   ];
 
   DateTime day(int i) => DateTime(monday.year, monday.month, monday.day + i);
 }
 
-final weekBoundsProvider = Provider<WeekBounds>((ref) => WeekBounds(DateTime.now()));
+final weekBoundsProvider = Provider<WeekBounds>(
+  (ref) => WeekBounds(DateTime.now()),
+);
 
 /// Индекс сегодняшнего дня недели: 0 = понедельник.
 int todayIndex() => DateTime.now().weekday - 1;
@@ -80,7 +86,9 @@ final streakProvider = Provider<int>((ref) {
 /// Имя для приветствия.
 final userNameProvider = Provider<String?>((ref) {
   final v = ref
-      .watch(convexQueryProvider(ConvexQuery('home/getCurrentUserName:default')))
+      .watch(
+        convexQueryProvider(ConvexQuery('home/getCurrentUserName:default')),
+      )
       .value;
   return v is String ? v : null;
 });
@@ -89,7 +97,9 @@ final userNameProvider = Provider<String?>((ref) {
 final incomingRequestsCountProvider = Provider<int>((ref) {
   final v = ref
       .watch(
-        convexQueryProvider(ConvexQuery('observers/getIncomingRequests:default')),
+        convexQueryProvider(
+          ConvexQuery('observers/getIncomingRequests:default'),
+        ),
       )
       .value;
   return v is List ? v.length : 0;

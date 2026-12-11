@@ -131,17 +131,22 @@ class _RingPainter extends CustomPainter {
       final v = values.first.clamp(0.0, 1.0);
       if (v <= 0) return;
       final sweep = v * 2 * math.pi;
-      stroke.shader = SweepGradient(
-        startAngle: 0,
-        endAngle: sweep,
-        colors: gradient!.reversed.toList(),
-        transform: const GradientRotation(_start),
+      // Линейный градиент по диагонали снизу-слева вверх-вправо:
+      // насыщенный цвет внизу кольца, светлый — сверху справа.
+      stroke.shader = LinearGradient(
+        begin: Alignment.bottomLeft,
+        end: Alignment.topRight,
+        colors: gradient!,
       ).createShader(rect);
       canvas.drawArc(rect, _start, sweep, false, stroke);
       if (endCapColor != null) {
         final a = _start + sweep;
         final p = center + Offset(math.cos(a), math.sin(a)) * radius;
-        canvas.drawCircle(p, strokeWidth, Paint()..color = const Color(0xFFFFFFFF));
+        canvas.drawCircle(
+          p,
+          strokeWidth,
+          Paint()..color = const Color(0xFFFFFFFF),
+        );
         canvas.drawCircle(p, strokeWidth - 2, Paint()..color = endCapColor!);
       }
       return;

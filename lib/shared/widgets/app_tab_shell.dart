@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../features/add/add_options.dart';
+import '../../core/router/app_router.dart';
 
 /// Каркас с нижними вкладками: Главная, Карты, «+», Советы, Профиль.
 /// Панель полупрозрачная: размытие + градиент к цвету фона.
@@ -31,10 +32,13 @@ class _AppTabShellState extends State<AppTabShell> {
 
   void _openOption(AddOption option) {
     setState(() => _addOpen = false);
-    // Экраны добавления появятся в фазе D.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('«${option.label}» появится в следующей фазе')),
-    );
+    if (option.route == Routes.describe) {
+      context.push(option.route);
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('«${option.label}» — скоро')));
   }
 
   @override

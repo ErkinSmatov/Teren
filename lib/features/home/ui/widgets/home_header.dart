@@ -40,7 +40,9 @@ class HomeHeader extends ConsumerWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                GlassPill(child: Icon(LucideIcons.eye, size: 20, color: c.foreground)),
+                GlassPill(
+                  child: Icon(LucideIcons.eye, size: 20, color: c.foreground),
+                ),
                 if (requests > 0)
                   Positioned(
                     top: -4,
@@ -80,7 +82,11 @@ class HomeHeader extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 4,
                 children: [
-                  Icon(Icons.local_fire_department_rounded, size: 20, color: c.orange),
+                  Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 20,
+                    color: c.orange,
+                  ),
                   Text('$streak', style: AppTheme.numeric(size: 16)),
                 ],
               ),
