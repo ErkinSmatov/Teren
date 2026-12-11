@@ -1,4 +1,5 @@
 // Spike: проверка связки dartvex + Convex Auth v1 на dev-деплойменте.
+// ignore_for_file: avoid_print
 // Запуск: CONVEX_URL=https://<dev>.convex.cloud dart run tool/spike.dart
 import 'dart:io';
 import 'dart:typed_data';
@@ -42,10 +43,10 @@ Future<void> main() async {
   );
   print('4. upload to storage: OK, id=${storageId.substring(0, 6)}…');
 
+  final before = store.tokens!.refreshToken;
   final refreshed = await provider.loginFromCache(onIdToken: (_) {});
-  print(
-    '5. refresh token rotation: ${refreshed.refreshToken != null ? 'OK' : 'FAIL'}',
-  );
+  final rotated = refreshed.refreshToken != before;
+  print('5. refresh token rotation: ${rotated ? 'OK' : 'FAIL'}');
 
   await client.logout();
   print('6. sign-out: OK');
