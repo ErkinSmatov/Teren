@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/add/ui/camera_screen.dart';
+import '../../features/auth/ui/confirm_phone_screen.dart';
+import '../../features/auth/ui/phone_sign_in_screen.dart';
 import '../../features/add/ui/favorites_screen.dart';
 import '../../features/meal/ui/barcode_meal_screen.dart';
 import '../../features/add/ui/describe_screen.dart';
@@ -30,6 +32,8 @@ abstract final class Routes {
   static const confirmMeal = '/meal/confirm';
   static const camera = '/add/camera';
   static const favorites = '/add/favorites';
+  static const phoneSignIn = '/auth/phone';
+  static const confirmPhone = '/auth/phone/confirm';
   static String meal(String id) => '/meal/$id';
   static String barcodeMeal(String code) => '/meal/barcode/$code';
 }
@@ -52,6 +56,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final at = state.matchedLocation;
       String? go(String path) => at == path ? null : path;
 
+      // Экраны входа сами возвращают человека туда, откуда он пришёл.
+      // Пока он на них, вход может смениться: не уводим его с экрана.
+      if (at.startsWith('/auth/')) return null;
+
       if (ref.read(isAuthLoadingProvider)) return go(Routes.splash);
       if (!ref.read(isSignedInProvider)) return go(Routes.onboarding);
 
@@ -72,6 +80,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const OnboardingScreen(),
       ),
       // Экраны поверх вкладок: панель снизу на них не видна.
+      GoRoute(
+        path: Routes.phoneSignIn,
+        builder: (_, _) => const PhoneSignInScreen(),
+      ),
+      GoRoute(
+        path: Routes.confirmPhone,
+        builder: (_, state) =>
+            ConfirmPhoneScreen(args: state.extra! as ConfirmPhoneArgs),
+      ),
       GoRoute(path: Routes.describe, builder: (_, _) => const DescribeScreen()),
       GoRoute(path: Routes.camera, builder: (_, _) => const CameraScreen()),
       GoRoute(

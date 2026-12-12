@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../application/onboarding_controller.dart';
 import '../domain/onboarding_data.dart';
+import '../../auth/ui/sign_in_buttons.dart';
 import 'steps/choice_step.dart';
 import 'steps/date_step.dart';
 import 'steps/plan_steps.dart';
@@ -285,7 +287,7 @@ class OnboardingScreen extends ConsumerWidget {
       ),
       OnboardingStep.account => AccountStep(
         isBusy: s.isBusy,
-        onGuest: ctl.finishAsGuest,
+        onFinish: ctl.finish,
       ),
       OnboardingStep.welcome => const SizedBox.shrink(),
     };
@@ -376,6 +378,39 @@ class _Welcome extends StatelessWidget {
 
   final VoidCallback onStart;
 
+  /// Шторка с кнопками входа. После входа роутер сам решит, куда дальше:
+  /// на главную, если анкета уже заполнена, или к вопросам.
+  void _openSignIn(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: context.colors.base,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Вход',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 20),
+              SignInButtons(
+                onSignedIn: () async {
+                  if (sheet.mounted) Navigator.of(sheet).pop();
+                  if (context.mounted) GoRouter.of(context).refresh();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -418,6 +453,20 @@ class _Welcome extends StatelessWidget {
               ),
               const Spacer(flex: 2),
               PrimaryButton(label: 'Начать', onPressed: onStart),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Уже есть аккаунт?',
+                    style: TextStyle(fontSize: 15, color: c.mutedForeground),
+                  ),
+                  TextButton(
+                    onPressed: () => _openSignIn(context),
+                    child: const Text('Войти'),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

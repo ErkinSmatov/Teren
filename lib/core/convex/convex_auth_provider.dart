@@ -95,6 +95,33 @@ class ConvexAuthV1Provider extends AuthProvider<ConvexAuthTokens> {
     };
   }
 
+  /// Первый шаг OAuth (Google, Apple): сервер отдаёт адрес страницы входа
+  /// и verifier, который нужен, чтобы потом обменять код на токены.
+  Future<ConvexAuthRedirect> startOAuth(
+    String provider, {
+    required String redirectTo,
+  }) async {
+    final result = await _callSignIn({
+      'provider': provider,
+      'params': {'redirectTo': redirectTo},
+    });
+    final redirect = result['redirect'];
+    final verifier = result['verifier'];
+    if (redirect is! String || verifier is! String) {
+      throw ConvexException('Сервер не вернул адрес входа для $provider');
+    }
+    return ConvexAuthRedirect(Uri.parse(redirect), verifier);
+  }
+
+  /// Отправить одноразовый код (WhatsApp, Telegram). Сессия не меняется,
+  /// поэтому идём мимо `login()`, чтобы не дёргать состояние входа.
+  Future<void> sendCode(String provider, Map<String, dynamic> params) async {
+    final result = await _callSignIn({'provider': provider, 'params': params});
+    if (result['started'] != true) {
+      throw ConvexException('Код не отправлен');
+    }
+  }
+
   @override
   Future<ConvexAuthTokens> login({
     required void Function(String? token) onIdToken,

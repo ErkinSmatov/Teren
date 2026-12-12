@@ -172,9 +172,10 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   void retryTargets() => _computeTargets();
 
-  /// Последний шаг: гостевой вход (если ещё не вошли), сохранение профиля
-  /// и имени. Дальше роутер сам откроет главную.
-  Future<void> finishAsGuest() async {
+  /// Последний шаг: сохранение профиля и имени. Если человек не вошёл
+  /// через Apple, Google или телефон, сначала гостевой вход.
+  /// Дальше роутер сам откроет главную.
+  Future<void> finish() async {
     final targets = state.targets;
     if (targets == null || state.isBusy) return;
     state = state.copyWith(isBusy: true, clearError: true);

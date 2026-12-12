@@ -54,8 +54,16 @@ final authStateProvider = StreamProvider<AuthState<ConvexAuthTokens>>((
   ref,
 ) async* {
   final client = ref.watch(convexClientProvider);
+  // AuthLoading важен только при запуске, пока восстанавливается сессия.
+  // При входе (гость, Google, код) экран не должен прыгать на заставку,
+  // поэтому дальше «загрузку» пропускаем и ждём итога.
+  var settled = client.currentAuthState is! AuthLoading;
   yield client.currentAuthState;
-  yield* client.authState;
+  yield* client.authState.where((s) {
+    if (s is AuthLoading) return !settled;
+    settled = true;
+    return true;
+  });
 });
 
 /// Вошёл ли пользователь. Не меняется при обновлении токена.

@@ -1,8 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/convex/convex_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/widgets/primary_button.dart';
+import '../../../auth/ui/sign_in_buttons.dart';
 import '../../domain/onboarding_data.dart';
 
 /// Экран расчёта плана: пока сервер считает цели.
@@ -172,51 +176,44 @@ class NameStep extends StatelessWidget {
 }
 
 /// Сохранение: аккаунт или гость.
-class AccountStep extends StatelessWidget {
-  const AccountStep({super.key, required this.isBusy, required this.onGuest});
+/// Последний шаг: вход через Apple, Google, телефон или без аккаунта.
+/// Если человек уже вошёл (с приветствия), остаётся одна кнопка.
+class AccountStep extends ConsumerWidget {
+  const AccountStep({super.key, required this.isBusy, required this.onFinish});
 
   final bool isBusy;
-  final VoidCallback onGuest;
+
+  /// Сохранить ответы. Гостя сначала впустит анонимно.
+  final Future<void> Function() onFinish;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    Widget soon(IconData icon, String label) => OutlinedButton.icon(
-      onPressed: null,
-      icon: Icon(icon, size: 20),
-      label: Text('$label · скоро'),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
-        side: BorderSide(color: c.mutedForeground.withValues(alpha: 0.3)),
-      ),
-    );
-
+    if (ref.watch(isSignedInProvider)) {
+      return PrimaryButton(
+        label: 'Сохранить и начать',
+        loading: isBusy,
+        onPressed: onFinish,
+      );
+    }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        soon(LucideIcons.apple, 'Через Apple'),
-        soon(LucideIcons.globe, 'Через Google'),
-        soon(LucideIcons.phone, 'По номеру телефона'),
-        const SizedBox(height: 8),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: c.primary,
-            foregroundColor: c.primaryForeground,
-            minimumSize: const Size.fromHeight(52),
-          ),
-          onPressed: isBusy ? null : onGuest,
+        SignInButtons(enabled: !isBusy, onSignedIn: onFinish),
+        const SizedBox(height: 4),
+        TextButton(
+          onPressed: isBusy ? null : onFinish,
           child: isBusy
-              ? SizedBox.square(
+              ? const SizedBox.square(
                   dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: c.primaryForeground,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Text('Продолжить без аккаунта'),
         ),
         Text(
-          'Данные сохранятся на этом устройстве. Аккаунт можно создать позже.',
+          'Без аккаунта данные хранятся только на этом телефоне. '
+          'Войти можно позже в профиле.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: c.mutedForeground),
         ),
