@@ -28,6 +28,10 @@ import '../../features/observers/ui/observation_request_host.dart';
 import '../../features/observers/ui/observed_history_screen.dart';
 import '../../features/observers/ui/observed_patient_screen.dart';
 import '../../features/onboarding/ui/onboarding_screen.dart';
+import '../../features/profile/ui/change_goal_screen.dart';
+import '../../features/profile/ui/edit_name_screen.dart';
+import '../../features/profile/ui/macro_targets_screen.dart';
+import '../../features/profile/ui/weigh_in_screen.dart';
 import '../../features/profile/ui/profile_screen.dart';
 import '../../features/tips/ui/tips_screen.dart';
 import '../../shared/widgets/app_tab_shell.dart';
@@ -55,6 +59,10 @@ abstract final class Routes {
   static const healthSettings = '/settings/health';
   static const streak = '/streak';
   static const badges = '/settings/badges';
+  static const editName = '/settings/name';
+  static const weighIn = '/settings/weight';
+  static const macroTargets = '/settings/macros';
+  static const changeGoal = '/settings/goal';
   static String observedPatient(String id) => '/observed/$id';
   static String observedHistory(String id) => '/observed/$id/history';
   static String historyDay(String date) => '/day/$date';
@@ -139,6 +147,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ObservedHistoryScreen(patientId: s.pathParameters['id']!),
           ),
         ],
+      ),
+      GoRoute(path: Routes.editName, builder: (_, _) => const EditNameScreen()),
+      GoRoute(path: Routes.weighIn, builder: (_, _) => const WeighInScreen()),
+      GoRoute(
+        path: Routes.macroTargets,
+        builder: (_, _) => const MacroTargetsScreen(),
+      ),
+      GoRoute(
+        path: Routes.changeGoal,
+        builder: (_, _) => const ChangeGoalScreen(),
       ),
       GoRoute(path: Routes.badges, builder: (_, _) => const BadgesScreen()),
       GoRoute(path: Routes.streak, builder: (_, _) => const StreakScreen()),

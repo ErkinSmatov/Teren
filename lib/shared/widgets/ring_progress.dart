@@ -133,11 +133,14 @@ class _RingPainter extends CustomPainter {
       final sweep = v * 2 * math.pi;
       // Линейный градиент по диагонали снизу-слева вверх-вправо:
       // насыщенный цвет внизу кольца, светлый — сверху справа.
-      stroke.shader = LinearGradient(
-        begin: Alignment.bottomLeft,
-        end: Alignment.topRight,
-        colors: gradient!,
-      ).createShader(rect);
+      // Прозрачность цвета дорожки иначе перешла бы на градиент.
+      stroke
+        ..color = const Color(0xFF000000)
+        ..shader = LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: gradient!,
+        ).createShader(rect);
       canvas.drawArc(rect, _start, sweep, false, stroke);
       if (endCapColor != null) {
         final a = _start + sweep;
