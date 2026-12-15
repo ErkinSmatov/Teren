@@ -97,7 +97,7 @@ class GlucoseReading {
   bool get outOfRange => isGlucoseOutOfRange(value, unit, context);
 
   factory GlucoseReading.fromJson(Map json) => GlucoseReading(
-    id: json['_id'] as String,
+    id: json['_id'] as String? ?? '',
     value: (json['value'] as num).toDouble(),
     unit: GlucoseUnit.fromApi(json['unit']),
     recordedAt: DateTime.fromMillisecondsSinceEpoch(

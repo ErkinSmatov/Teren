@@ -17,7 +17,9 @@ const _ringCap = Color(0xFFF19062);
 const _proteinGradient = [Color(0xFFF1853C), Color(0xFFF7F1E3)];
 const _fatGradient = [Color(0xFF8489DA), Color(0xFFF7F1E3)];
 const _carbGradient = [Color(0xFFF47F6E), Color(0xFFF7F1E3)];
-const _stepsGradient = [Color(0xFFC9F14C), Color(0xFFF7F1E3)];
+
+/// Заливка полосы шагов.
+const stepsGradient = [Color(0xFFC9F14C), Color(0xFFF7F1E3)];
 
 /// Карточка «Калории»: кольцо остатка, полосы Б/Ж/У, итоги и шаги.
 class CalorieCard extends StatelessWidget {
@@ -129,7 +131,7 @@ class CalorieCard extends StatelessWidget {
                               _ValueOfTarget(value: value, target: target),
                             ],
                           ),
-                          _GradientBar(
+                          GradientBar(
                             value: ratio(value, target),
                             gradient: gradient,
                             track: track,
@@ -178,9 +180,9 @@ class CalorieCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        _GradientBar(
+                        GradientBar(
                           value: ratio(steps.toDouble(), _stepsGoal.toDouble()),
-                          gradient: _stepsGradient,
+                          gradient: stepsGradient,
                           track: track,
                           trackHeight: 6,
                           fillHeight: 6,
@@ -265,8 +267,9 @@ class _Total extends StatelessWidget {
 }
 
 /// Полоса прогресса с градиентной заливкой поверх дорожки.
-class _GradientBar extends StatelessWidget {
-  const _GradientBar({
+class GradientBar extends StatelessWidget {
+  const GradientBar({
+    super.key,
     required this.value,
     required this.gradient,
     required this.track,

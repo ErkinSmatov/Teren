@@ -24,6 +24,9 @@ import '../../features/meal/ui/meal_item_screen.dart';
 import '../../features/meal/ui/meal_screen.dart';
 import '../../features/meal/ui/nutrients_screen.dart';
 import '../../features/maps/ui/maps_screen.dart';
+import '../../features/observers/ui/observation_request_host.dart';
+import '../../features/observers/ui/observed_history_screen.dart';
+import '../../features/observers/ui/observed_patient_screen.dart';
 import '../../features/onboarding/ui/onboarding_screen.dart';
 import '../../features/profile/ui/profile_screen.dart';
 import '../../features/tips/ui/tips_screen.dart';
@@ -52,6 +55,8 @@ abstract final class Routes {
   static const healthSettings = '/settings/health';
   static const streak = '/streak';
   static const badges = '/settings/badges';
+  static String observedPatient(String id) => '/observed/$id';
+  static String observedHistory(String id) => '/observed/$id/history';
   static String historyDay(String date) => '/day/$date';
   static const bloodPressureLog = '/health/blood-pressure';
   static String meal(String id) => '/meal/$id';
@@ -122,6 +127,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.addBloodPressure,
         builder: (_, _) => const AddBloodPressureScreen(),
+      ),
+      GoRoute(
+        path: '/observed/:id',
+        builder: (_, s) =>
+            ObservedPatientScreen(patientId: s.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'history',
+            builder: (_, s) =>
+                ObservedHistoryScreen(patientId: s.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(path: Routes.badges, builder: (_, _) => const BadgesScreen()),
       GoRoute(path: Routes.streak, builder: (_, _) => const StreakScreen()),
@@ -195,7 +212,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Нижние вкладки. Каждая ветка хранит свой стек навигации.
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HealthSyncHost(
-          child: BadgeCelebrationHost(child: AppTabShell(shell: shell)),
+          child: BadgeCelebrationHost(
+            child: ObservationRequestHost(child: AppTabShell(shell: shell)),
+          ),
         ),
         branches: [
           StatefulShellBranch(

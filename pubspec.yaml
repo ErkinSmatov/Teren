@@ -57,6 +57,7 @@ dependencies:
   health: ^14.0.0
   shared_preferences: ^2.5.6
   app_settings: ^9.1.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

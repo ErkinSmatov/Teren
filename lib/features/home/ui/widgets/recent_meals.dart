@@ -12,18 +12,15 @@ import 'home_empty_state.dart';
 
 /// «Рацион»: блюда выбранного дня горизонтальной лентой.
 class RecentMeals extends ConsumerWidget {
-  const RecentMeals({
-    super.key,
-    required this.meals,
-    this.onAdd,
-    required this.onOpen,
-  });
+  const RecentMeals({super.key, required this.meals, this.onAdd, this.onOpen});
 
   final List<Meal> meals;
 
   /// null — без кнопки добавления (история прошлых дней).
   final VoidCallback? onAdd;
-  final ValueChanged<Meal> onOpen;
+
+  /// null — карточки не открываются (просмотр чужих данных).
+  final ValueChanged<Meal>? onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,7 +55,7 @@ class RecentMeals extends ConsumerWidget {
                 itemBuilder: (_, i) => _MealCard(
                   meal: meals[i],
                   targetKcal: targetKcal,
-                  onTap: () => onOpen(meals[i]),
+                  onTap: onOpen == null ? null : () => onOpen!(meals[i]),
                 ),
               ),
             ),
@@ -69,15 +66,11 @@ class RecentMeals extends ConsumerWidget {
 }
 
 class _MealCard extends StatelessWidget {
-  const _MealCard({
-    required this.meal,
-    required this.targetKcal,
-    required this.onTap,
-  });
+  const _MealCard({required this.meal, required this.targetKcal, this.onTap});
 
   final Meal meal;
   final double targetKcal;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
