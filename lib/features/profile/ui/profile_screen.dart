@@ -14,6 +14,7 @@ import '../../badges/ui/badges_screen.dart';
 import '../../home/data/home_providers.dart';
 import '../../reports/export_report.dart';
 import '../data/settings_api.dart';
+import 'widgets/settings_list.dart';
 
 /// Вкладка «Профиль»: карточка с именем и последними значками,
 /// затем настройки группами.
@@ -40,36 +41,41 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const _ProfileHeader(),
             const SizedBox(height: 16),
-            _Group([
-              _Item(
+            SettingsGroup([
+              SettingsItem(
                 LucideIcons.chartPie,
                 'Цели по БЖУ',
                 () => context.push(Routes.macroTargets),
               ),
-              _Item(
+              SettingsItem(
                 LucideIcons.target,
                 'Цель',
                 () => context.push(Routes.changeGoal),
               ),
-              _Item(
+              SettingsItem(
                 LucideIcons.scale,
                 'Обновить вес',
                 () => context.push(Routes.weighIn),
               ),
-              _Item(
+              SettingsItem(
                 LucideIcons.heartPulse,
                 'Здоровье',
                 () => context.push(Routes.healthSettings),
               ),
-              _Item(
+              SettingsItem(
+                LucideIcons.bell,
+                'Уведомления',
+                () => context.push(Routes.notifications),
+              ),
+              SettingsItem(
                 LucideIcons.trophy,
                 'Достижения',
                 () => context.push(Routes.badges),
               ),
             ]),
             const SizedBox(height: 12),
-            _Group([
-              _Item(
+            SettingsGroup([
+              SettingsItem(
                 LucideIcons.moon,
                 'Тёмная тема',
                 () => ref
@@ -83,20 +89,20 @@ class ProfileScreen extends ConsumerWidget {
                       .set(v ? ThemeMode.dark : ThemeMode.light),
                 ),
               ),
-              _Item(
+              SettingsItem(
                 LucideIcons.fileDown,
                 'Отчёт для врача (PDF)',
                 () => exportMonthlyReport(context, ref),
               ),
             ]),
             const SizedBox(height: 12),
-            _Group([
-              _Item(
+            SettingsGroup([
+              SettingsItem(
                 LucideIcons.logOut,
                 'Выйти',
                 () => ref.read(settingsApiProvider).signOut(),
               ),
-              _Item(
+              SettingsItem(
                 LucideIcons.userX,
                 'Удалить аккаунт',
                 () => _deleteAccount(context, ref),
@@ -242,80 +248,6 @@ class _ProfileHeader extends ConsumerWidget {
                     const Expanded(child: SizedBox()),
                 ],
               ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Group extends StatelessWidget {
-  const _Group(this.items);
-
-  final List<_Item> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      decoration: BoxDecoration(
-        color: c.base,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, item) in items.indexed) ...[
-            if (i > 0)
-              Divider(
-                height: 1,
-                indent: 56,
-                color: c.foreground.withValues(alpha: 0.06),
-              ),
-            item,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Item extends StatelessWidget {
-  const _Item(
-    this.icon,
-    this.text,
-    this.onTap, {
-    this.trailing,
-    this.destructive = false,
-  });
-
-  final IconData icon;
-  final String text;
-  final VoidCallback onTap;
-  final Widget? trailing;
-  final bool destructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final color = destructive ? c.destructive : c.foreground;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-        child: Row(
-          spacing: 16,
-          children: [
-            Icon(icon, size: 22, color: color),
-            Expanded(
-              child: Text(text, style: TextStyle(fontSize: 16, color: color)),
-            ),
-            trailing ??
-                Icon(
-                  LucideIcons.chevronRight,
-                  size: 18,
-                  color: c.mutedForeground.withValues(alpha: 0.6),
-                ),
           ],
         ),
       ),
