@@ -26,6 +26,11 @@ class ProfileScreen extends ConsumerWidget {
             icon: const Icon(LucideIcons.heartPulse, size: 18),
             label: const Text('Здоровье'),
           ),
+          TextButton.icon(
+            onPressed: () => context.push(Routes.badges),
+            icon: const Icon(LucideIcons.trophy, size: 18),
+            label: const Text('Достижения'),
+          ),
           TextButton(
             onPressed: () => ref.read(convexClientProvider).logout(),
             child: const Text('Выйти'),

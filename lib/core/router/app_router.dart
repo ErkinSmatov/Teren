@@ -13,6 +13,8 @@ import '../../features/health/ui/add_glucose_screen.dart';
 import '../../features/health/ui/health_log_screens.dart';
 import '../../features/health/ui/health_settings_screen.dart';
 import '../../features/health/ui/health_sync_host.dart';
+import '../../features/badges/ui/badge_celebration_host.dart';
+import '../../features/badges/ui/badges_screen.dart';
 import '../../features/history/ui/history_day_screen.dart';
 import '../../features/history/ui/streak_screen.dart';
 import '../../features/home/ui/home_screen.dart';
@@ -49,6 +51,7 @@ abstract final class Routes {
   static const glucoseLog = '/health/glucose';
   static const healthSettings = '/settings/health';
   static const streak = '/streak';
+  static const badges = '/settings/badges';
   static String historyDay(String date) => '/day/$date';
   static const bloodPressureLog = '/health/blood-pressure';
   static String meal(String id) => '/meal/$id';
@@ -120,6 +123,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: Routes.addBloodPressure,
         builder: (_, _) => const AddBloodPressureScreen(),
       ),
+      GoRoute(path: Routes.badges, builder: (_, _) => const BadgesScreen()),
       GoRoute(path: Routes.streak, builder: (_, _) => const StreakScreen()),
       GoRoute(
         path: '/day/:date',
@@ -190,8 +194,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Нижние вкладки. Каждая ветка хранит свой стек навигации.
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) =>
-            HealthSyncHost(child: AppTabShell(shell: shell)),
+        builder: (_, _, shell) => HealthSyncHost(
+          child: BadgeCelebrationHost(child: AppTabShell(shell: shell)),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
