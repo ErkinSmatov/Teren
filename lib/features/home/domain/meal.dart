@@ -1,3 +1,5 @@
+import '../../meal/domain/nutrients.dart';
+
 /// Приём пищи из Convex (`meals`), только поля, нужные клиенту.
 class Macros {
   const Macros({
@@ -71,6 +73,8 @@ class Meal {
     this.photoUrl,
     this.macros = Macros.zero,
     this.micros = const Micros(),
+    this.nutrients = Nutrients.empty,
+    this.hasPhoto = false,
   });
 
   final String id;
@@ -82,6 +86,10 @@ class Meal {
   final String? photoUrl;
   final Macros macros;
   final Micros micros;
+  final Nutrients nutrients;
+
+  /// Блюдо распознано по фото: только такое можно «исправить».
+  final bool hasPhoto;
 
   /// Анализ ещё идёт — показываем скелетон.
   bool get isProcessing => status != 'done';
@@ -96,6 +104,8 @@ class Meal {
       photoUrl: json['photoUrl'] as String?,
       macros: Macros.fromJson(json['totalMacros']),
       micros: Micros.fromJson(json['totalMicros']),
+      nutrients: Nutrients.fromJson(json['totalNutrients']),
+      hasPhoto: json['photoStorageId'] != null || json['photoUrl'] != null,
     );
   }
 }

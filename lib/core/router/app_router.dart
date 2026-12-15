@@ -10,7 +10,10 @@ import '../../features/meal/ui/barcode_meal_screen.dart';
 import '../../features/add/ui/describe_screen.dart';
 import '../../features/home/ui/home_screen.dart';
 import '../../features/meal/ui/confirm_meal_screen.dart';
+import '../../features/meal/ui/fix_meal_screen.dart';
+import '../../features/meal/ui/meal_item_screen.dart';
 import '../../features/meal/ui/meal_screen.dart';
+import '../../features/meal/ui/nutrients_screen.dart';
 import '../../features/maps/ui/maps_screen.dart';
 import '../../features/onboarding/ui/onboarding_screen.dart';
 import '../../features/profile/ui/profile_screen.dart';
@@ -36,6 +39,11 @@ abstract final class Routes {
   static const confirmPhone = '/auth/phone/confirm';
   static String meal(String id) => '/meal/$id';
   static String barcodeMeal(String code) => '/meal/barcode/$code';
+  static String mealNutrients(String id) => '/meal/$id/nutrients';
+  static String fixMeal(String id) => '/meal/$id/fix';
+  static String mealItem(String id) => '/meal-item/$id';
+  static String mealItemNutrients(String id) => '/meal-item/$id/nutrients';
+  static String dayNutrients(int dayIndex) => '/nutrients/day/$dayIndex';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -108,6 +116,38 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/meal/:id',
         builder: (_, state) => MealScreen(mealId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'nutrients',
+            builder: (_, state) => NutrientsScreen(
+              source: MealNutrients(state.pathParameters['id']!),
+            ),
+          ),
+          GoRoute(
+            path: 'fix',
+            builder: (_, state) =>
+                FixMealScreen(mealId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/meal-item/:id',
+        builder: (_, state) =>
+            MealItemScreen(mealItemId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'nutrients',
+            builder: (_, state) => NutrientsScreen(
+              source: MealItemNutrients(state.pathParameters['id']!),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/nutrients/day/:index',
+        builder: (_, state) => NutrientsScreen(
+          source: DayNutrients(int.parse(state.pathParameters['index']!)),
+        ),
       ),
       // Нижние вкладки. Каждая ветка хранит свой стек навигации.
       StatefulShellRoute.indexedStack(

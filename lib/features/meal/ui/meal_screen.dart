@@ -14,23 +14,8 @@ import '../../home/data/home_providers.dart';
 import '../../home/ui/widgets/calorie_card.dart';
 import '../../home/ui/widgets/nutrient_tiles.dart';
 import '../data/meal_api.dart';
+import '../data/meal_providers.dart';
 import '../domain/meal_details.dart';
-
-/// Подписка на одно блюдо. `null` — блюдо удалено или не найдено.
-final mealDetailsProvider = Provider.autoDispose
-    .family<AsyncValue<MealDetails?>, String>((ref, id) {
-      return ref
-          .watch(
-            convexQueryProvider(
-              ConvexQuery('meals/getMeal:default', {'mealId': id}),
-            ),
-          )
-          .whenData(
-            (v) => v == null
-                ? null
-                : MealDetails.fromJson(Map<String, dynamic>.from(v as Map)),
-          );
-    });
 
 /// Карточка блюда: итоги, нутриенты и ингредиенты.
 /// Пока бэкенд считает блюдо, показываем заглушки.
@@ -114,9 +99,29 @@ class MealScreen extends ConsumerWidget {
                 if (loading)
                   const _Skeleton(height: 260)
                 else
-                  NutrientTiles(micros: details.meal.micros),
+                  NutrientTiles(
+                    micros: details.meal.micros,
+                    onOpenQuality: () =>
+                        context.push(Routes.mealNutrients(mealId)),
+                  ),
                 const SizedBox(height: 32),
-                _Items(items: loading ? null : details.items),
+                _Items(
+                  items: loading ? null : details.items,
+                  onOpen: (item) => context.push(Routes.mealItem(item.id)),
+                ),
+                if (!loading && details.meal.hasPhoto)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: TextButton.icon(
+                      onPressed: () => context.push(Routes.fixMeal(mealId)),
+                      icon: const Icon(LucideIcons.wandSparkles, size: 18),
+                      label: const Text('ИИ ошибся? Исправить блюдо'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.colors.foreground,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                    ),
+                  ),
               ],
             ),
       footer: details?.isError == true
@@ -159,9 +164,10 @@ class _Title extends StatelessWidget {
 }
 
 class _Items extends StatelessWidget {
-  const _Items({required this.items});
+  const _Items({required this.items, required this.onOpen});
 
   final List<MealItemRow>? items;
+  final ValueChanged<MealItemRow> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -181,39 +187,51 @@ class _Items extends StatelessWidget {
           for (var i = 0; i < 3; i++) const _Skeleton(height: 64)
         else
           for (final item in items!)
-            SurfaceCard(
-              radius: 16,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                spacing: 12,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 2,
-                      children: [
-                        Text(
-                          item.name,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+            Pressable(
+              label: item.name,
+              onTap: () => onOpen(item),
+              child: SurfaceCard(
+                radius: 16,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          Text(
+                            item.name,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        Text(
-                          '${item.grams.round()} г',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: c.mutedForeground,
+                          Text(
+                            '${item.grams.round()} г',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: c.mutedForeground,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(
-                    '${item.calories.round()} ккал',
-                    style: AppTheme.numeric(size: 14),
-                  ),
-                ],
+                    Text(
+                      '${item.calories.round()} ккал',
+                      style: AppTheme.numeric(size: 14),
+                    ),
+                    Icon(
+                      LucideIcons.chevronRight,
+                      size: 16,
+                      color: c.mutedForeground,
+                    ),
+                  ],
+                ),
               ),
             ),
       ],

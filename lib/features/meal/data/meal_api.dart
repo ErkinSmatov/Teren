@@ -170,6 +170,31 @@ class MealApi {
     {'mealId': mealId},
   );
 
+  /// Новые граммы ингредиента; итоги блюда бэкенд пересчитает сам.
+  Future<void> updateItemGrams(String mealItemId, int grams) async {
+    try {
+      await _client.mutate('mealItems/updateMealItem:default', {
+        'mealItemId': mealItemId,
+        'mealItem': {'grams': grams},
+      });
+    } on ConvexException catch (e) {
+      throw _humanize(e, fallback: 'Не удалось сохранить граммы');
+    }
+  }
+
+  /// ИИ пересобирает блюдо по фото с учётом поправки человека.
+  /// Пока идёт пересчёт, блюдо в статусе processing.
+  Future<void> correct(String mealId, String correction) async {
+    try {
+      await _client.action('meals/analyze/correctMeal:correctMeal', {
+        'mealId': mealId,
+        'correction': correction,
+      });
+    } on ConvexException catch (e) {
+      throw _humanize(e, fallback: 'Не удалось исправить блюдо');
+    }
+  }
+
   /// Сохранённое блюдо из избранного (одним запросом, без подписки).
   Future<Favorite?> getFavorite(String favoriteId) async {
     final v = await _client.query('favorites/getFavorite:default', {

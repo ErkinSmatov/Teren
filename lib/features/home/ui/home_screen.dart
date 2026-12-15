@@ -29,10 +29,6 @@ class HomeScreen extends ConsumerWidget {
     final weekTotals = [for (final d in week) DayTotals.of(d).macros];
     final screenHeight = MediaQuery.sizeOf(context).height;
 
-    void soon(String what) => ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text('$what — скоро')));
-
     return Scaffold(
       body: Stack(
         children: [
@@ -75,7 +71,8 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 18),
                 NutrientTiles(
                   micros: totals.micros,
-                  onOpenQuality: () => soon('Разбор нутриентов'),
+                  onOpenQuality: () =>
+                      context.push(Routes.dayNutrients(selected)),
                 ),
               ],
             ),
