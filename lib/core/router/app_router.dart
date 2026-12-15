@@ -28,6 +28,7 @@ import '../../features/observers/ui/observation_request_host.dart';
 import '../../features/observers/ui/observed_history_screen.dart';
 import '../../features/observers/ui/observed_patient_screen.dart';
 import '../../features/onboarding/ui/onboarding_screen.dart';
+import '../../features/notifications/push_host.dart';
 import '../../features/profile/ui/change_goal_screen.dart';
 import '../../features/profile/ui/edit_name_screen.dart';
 import '../../features/profile/ui/macro_targets_screen.dart';
@@ -235,9 +236,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Нижние вкладки. Каждая ветка хранит свой стек навигации.
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => HealthSyncHost(
-          child: BadgeCelebrationHost(
-            child: ObservationRequestHost(child: AppTabShell(shell: shell)),
+        builder: (_, _, shell) => PushHost(
+          child: HealthSyncHost(
+            child: BadgeCelebrationHost(
+              child: ObservationRequestHost(child: AppTabShell(shell: shell)),
+            ),
           ),
         ),
         branches: [

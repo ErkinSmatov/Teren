@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -5,9 +6,20 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'app.dart';
 import 'core/convex/convex_providers.dart';
 import 'core/env/env.dart';
+import 'core/push/firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Firebase нужен только для пушей: ошибка не мешает запуску.
+  final options = firebaseOptions;
+  if (options != null) {
+    try {
+      await Firebase.initializeApp(options: options);
+    } catch (e) {
+      debugPrint('Firebase init failed: $e');
+    }
+  }
 
   // Контейнер Riverpod создаём заранее, чтобы восстановить сессию до UI.
   final container = ProviderContainer();
