@@ -28,7 +28,9 @@ class BloodPressureSummary extends StatelessWidget {
     final card = SurfaceCard(
       child: readings.isEmpty
           ? HomeEmptyState(
-              text: 'Добавьте показание, чтобы увидеть его здесь…',
+              text: onAdd == null
+                  ? 'Пока нет показаний'
+                  : 'Добавьте показание, чтобы увидеть его здесь…',
               onTap: onAdd,
             )
           : Column(

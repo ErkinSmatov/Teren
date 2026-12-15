@@ -15,12 +15,14 @@ class RecentMeals extends ConsumerWidget {
   const RecentMeals({
     super.key,
     required this.meals,
-    required this.onAdd,
+    this.onAdd,
     required this.onOpen,
   });
 
   final List<Meal> meals;
-  final VoidCallback onAdd;
+
+  /// null — без кнопки добавления (история прошлых дней).
+  final VoidCallback? onAdd;
   final ValueChanged<Meal> onOpen;
 
   @override
@@ -40,7 +42,9 @@ class RecentMeals extends ConsumerWidget {
           ),
           if (meals.isEmpty)
             HomeEmptyState(
-              text: 'Добавьте блюда, чтобы увидеть их здесь…',
+              text: onAdd == null
+                  ? 'Пока нет блюд'
+                  : 'Добавьте блюда, чтобы увидеть их здесь…',
               onTap: onAdd,
             )
           else

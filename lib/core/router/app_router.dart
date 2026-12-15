@@ -13,6 +13,8 @@ import '../../features/health/ui/add_glucose_screen.dart';
 import '../../features/health/ui/health_log_screens.dart';
 import '../../features/health/ui/health_settings_screen.dart';
 import '../../features/health/ui/health_sync_host.dart';
+import '../../features/history/ui/history_day_screen.dart';
+import '../../features/history/ui/streak_screen.dart';
 import '../../features/home/ui/home_screen.dart';
 import '../../features/meal/ui/confirm_meal_screen.dart';
 import '../../features/meal/ui/fix_meal_screen.dart';
@@ -46,6 +48,8 @@ abstract final class Routes {
   static const addBloodPressure = '/add/blood-pressure';
   static const glucoseLog = '/health/glucose';
   static const healthSettings = '/settings/health';
+  static const streak = '/streak';
+  static String historyDay(String date) => '/day/$date';
   static const bloodPressureLog = '/health/blood-pressure';
   static String meal(String id) => '/meal/$id';
   static String barcodeMeal(String code) => '/meal/barcode/$code';
@@ -115,6 +119,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.addBloodPressure,
         builder: (_, _) => const AddBloodPressureScreen(),
+      ),
+      GoRoute(path: Routes.streak, builder: (_, _) => const StreakScreen()),
+      GoRoute(
+        path: '/day/:date',
+        builder: (_, s) => HistoryDayScreen(date: s.pathParameters['date']!),
       ),
       GoRoute(
         path: Routes.healthSettings,

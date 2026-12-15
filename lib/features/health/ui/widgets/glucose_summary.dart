@@ -75,7 +75,9 @@ class GlucoseSummary extends StatelessWidget {
           )
         else
           HomeEmptyState(
-            text: 'Добавьте показание, чтобы увидеть его здесь…',
+            text: onAdd == null
+                ? 'Пока нет показаний'
+                : 'Добавьте показание, чтобы увидеть его здесь…',
             onTap: onAdd,
           ),
         if (outOfRange)

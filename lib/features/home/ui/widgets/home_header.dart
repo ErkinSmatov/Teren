@@ -72,9 +72,7 @@ class HomeHeader extends ConsumerWidget {
           const SizedBox(width: 8),
           Pressable(
             label: 'Серия дней: $streak',
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Календарь серии — скоро')),
-            ),
+            onTap: () => context.push(Routes.streak),
             child: GlassPill(
               minWidth: 56,
               child: Row(
