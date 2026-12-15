@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Teren читает из Apple Health шаги, активность и (если есть) показания глюкозы, чтобы показать их на главной.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Teren не записывает данные в Apple Health.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера нужна, чтобы сфотографировать блюдо или отсканировать штрихкод продукта.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../core/convex/convex_providers.dart';
+import '../../../core/router/app_router.dart';
 import '../../../shared/widgets/placeholder_screen.dart';
 
 /// Профиль и настройки. Перенос с новым дизайном — фаза G.
@@ -14,9 +17,20 @@ class ProfileScreen extends ConsumerWidget {
     return PlaceholderScreen(
       icon: LucideIcons.circleUser,
       title: 'Профиль',
-      child: TextButton(
-        onPressed: () => ref.read(convexClientProvider).logout(),
-        child: const Text('Выйти'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Временный вход, пока настройки не перенесены (фаза G).
+          TextButton.icon(
+            onPressed: () => context.push(Routes.healthSettings),
+            icon: const Icon(LucideIcons.heartPulse, size: 18),
+            label: const Text('Здоровье'),
+          ),
+          TextButton(
+            onPressed: () => ref.read(convexClientProvider).logout(),
+            child: const Text('Выйти'),
+          ),
+        ],
       ),
     );
   }

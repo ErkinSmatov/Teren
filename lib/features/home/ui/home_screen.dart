@@ -33,6 +33,10 @@ class HomeScreen extends ConsumerWidget {
     final weekTotals = [for (final d in week) DayTotals.of(d).macros];
     final screenHeight = MediaQuery.sizeOf(context).height;
     final showHealth = ref.watch(hasHealthBlocksProvider);
+    final movement = ref
+        .watch(weekMovementProvider)
+        .value
+        ?.elementAtOrNull(selected);
 
     return Scaffold(
       body: Stack(
@@ -72,7 +76,12 @@ class HomeScreen extends ConsumerWidget {
                   onAdd: () => context.push(Routes.describe),
                   onOpen: (meal) => context.push(Routes.meal(meal.id)),
                 ),
-                CalorieCard(eaten: totals.macros, targets: targets),
+                CalorieCard(
+                  eaten: totals.macros,
+                  targets: targets,
+                  steps: movement?.steps ?? 0,
+                  distanceMeters: (movement?.distanceMeters ?? 0).toDouble(),
+                ),
                 const SizedBox(height: 18),
                 NutrientTiles(
                   micros: totals.micros,
