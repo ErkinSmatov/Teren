@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../health/data/health_providers.dart';
+import '../../health/ui/widgets/blood_pressure_summary.dart';
+import '../../health/ui/widgets/glucose_summary.dart';
+import '../../profile/data/profile_providers.dart';
 import '../data/home_providers.dart';
 import '../domain/meal.dart';
 import 'widgets/calorie_card.dart';
@@ -28,6 +32,7 @@ class HomeScreen extends ConsumerWidget {
     final totals = DayTotals.of(dayMeals);
     final weekTotals = [for (final d in week) DayTotals.of(d).macros];
     final screenHeight = MediaQuery.sizeOf(context).height;
+    final showHealth = ref.watch(hasHealthBlocksProvider);
 
     return Scaffold(
       body: Stack(
@@ -74,11 +79,42 @@ class HomeScreen extends ConsumerWidget {
                   onOpenQuality: () =>
                       context.push(Routes.dayNutrients(selected)),
                 ),
+                if (showHealth)
+                  ..._healthBlocks(context, ref, selected, dayMeals),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  List<Widget> _healthBlocks(
+    BuildContext context,
+    WidgetRef ref,
+    int selected,
+    List<Meal> dayMeals,
+  ) {
+    final glucose =
+        ref.watch(weekGlucoseProvider).value ??
+        List.generate(7, (_) => const []);
+    final pressure =
+        ref.watch(weekBloodPressureProvider).value ??
+        List.generate(7, (_) => const []);
+    return [
+      GlucoseSummary(
+        day: ref.watch(weekBoundsProvider).day(selected),
+        readings: glucose.elementAtOrNull(selected) ?? const [],
+        weekReadings: [for (final d in glucose) ...d],
+        meals: dayMeals,
+        onOpenLog: () => context.push(Routes.glucoseLog),
+        onAdd: () => context.push(Routes.addGlucose),
+      ),
+      BloodPressureSummary(
+        readings: pressure.elementAtOrNull(selected) ?? const [],
+        onOpenLog: () => context.push(Routes.bloodPressureLog),
+        onAdd: () => context.push(Routes.addBloodPressure),
+      ),
+    ];
   }
 }

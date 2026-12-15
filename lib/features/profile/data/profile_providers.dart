@@ -34,3 +34,11 @@ final hasCompletedOnboardingProvider = Provider<bool?>((ref) {
     _ => null,
   };
 });
+
+/// Показывать блоки сахара и давления: программа «Диабет» (glucometer)
+/// или «Биохакинг».
+final hasHealthBlocksProvider = Provider<bool>((ref) {
+  final data = ref.watch(profileProvider).value?['data'];
+  final track = data is Map ? data['goalTrack'] : null;
+  return track == 'glucometer' || track == 'biohacking';
+});

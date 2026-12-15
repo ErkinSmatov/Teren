@@ -2,25 +2,26 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../features/add/add_options.dart';
-import '../../core/router/app_router.dart';
+import '../../features/profile/data/profile_providers.dart';
 
 /// Каркас с нижними вкладками: Главная, Карты, «+», Советы, Профиль.
 /// Панель полупрозрачная: размытие + градиент к цвету фона.
-class AppTabShell extends StatefulWidget {
+class AppTabShell extends ConsumerStatefulWidget {
   const AppTabShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  State<AppTabShell> createState() => _AppTabShellState();
+  ConsumerState<AppTabShell> createState() => _AppTabShellState();
 }
 
-class _AppTabShellState extends State<AppTabShell> {
+class _AppTabShellState extends ConsumerState<AppTabShell> {
   static const _barHeight = 60.0;
 
   bool _addOpen = false;
@@ -32,14 +33,7 @@ class _AppTabShellState extends State<AppTabShell> {
 
   void _openOption(AddOption option) {
     setState(() => _addOpen = false);
-    const ready = {Routes.describe, Routes.camera, Routes.favorites};
-    if (ready.contains(option.route)) {
-      context.push(option.route);
-      return;
-    }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('«${option.label}» — скоро')));
+    context.push(option.route);
   }
 
   @override
@@ -55,8 +49,9 @@ class _AppTabShellState extends State<AppTabShell> {
           widget.shell,
           if (_addOpen)
             _AddOverlay(
-              // TODO(фаза D): брать признак глюкометра из профиля.
-              options: tabAddOptions(isGlucometer: true),
+              options: tabAddOptions(
+                isGlucometer: ref.watch(hasHealthBlocksProvider),
+              ),
               onSelect: _openOption,
               onClose: _toggleAdd,
               bottomPadding: _barHeight + bottomPadding,

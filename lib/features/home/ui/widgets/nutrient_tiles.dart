@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/widgets/glow_card.dart';
 import '../../../../shared/widgets/surface_card.dart';
 import '../../domain/meal.dart';
 
@@ -94,9 +95,6 @@ class _GlowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(24);
-
     final content = Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -128,52 +126,6 @@ class _GlowTile extends StatelessWidget {
       ),
     );
 
-    if (!dark) {
-      return Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: c.base,
-          borderRadius: radius,
-          boxShadow: [BoxShadow(color: lightGlow, blurRadius: 20)],
-        ),
-        child: content,
-      );
-    }
-
-    return ClipRRect(
-      borderRadius: radius,
-      child: CustomPaint(
-        painter: _InsetGlowPainter(color: darkGlow, radius: 24),
-        child: SizedBox(width: double.infinity, child: content),
-      ),
-    );
+    return GlowCard(darkGlow: darkGlow, lightGlow: lightGlow, child: content);
   }
-}
-
-/// Внутреннее свечение по краю: размытая обводка, обрезанная формой плитки.
-class _InsetGlowPainter extends CustomPainter {
-  _InsetGlowPainter({required this.color, required this.radius});
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    canvas.drawRRect(rrect, Paint()..color = const Color(0xFF15181F));
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 24
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_InsetGlowPainter old) => old.color != color;
 }

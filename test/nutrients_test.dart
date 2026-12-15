@@ -55,11 +55,7 @@ void main() {
     };
     for (final g in nutrientGroups) {
       expect(schema[g.key], isNotNull, reason: g.key);
-      expect(
-        g.metrics.map((m) => m.key).toSet(),
-        schema[g.key],
-        reason: g.key,
-      );
+      expect(g.metrics.map((m) => m.key).toSet(), schema[g.key], reason: g.key);
     }
   });
 }
