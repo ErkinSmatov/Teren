@@ -74,6 +74,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -118,3 +119,13 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Заставка при запуске: dart run flutter_native_splash:create
+# Иконки приложения: ./tool/make_icons.sh
+flutter_native_splash:
+  color: "#F9FAFB"
+  image: assets/brand/splash.png
+  android_12:
+    color: "#F9FAFB"
+    image: assets/brand/icon_android.png
+  web: false
