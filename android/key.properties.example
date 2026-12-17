@@ -1,0 +1,6 @@
+# Скопируйте в android/key.properties и заполните. Файл с паролями в git не кладите.
+# storeFile считается от папки android/.
+storeFile=upload-keystore.jks
+storePassword=
+keyAlias=
+keyPassword=
