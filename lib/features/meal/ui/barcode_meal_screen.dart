@@ -6,6 +6,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_screen.dart';
 import '../data/meal_api.dart';
+import '../domain/backfill.dart';
 
 /// Ищет продукт по штрихкоду, создаёт блюдо и открывает его карточку.
 class BarcodeMealScreen extends ConsumerStatefulWidget {
@@ -28,7 +29,13 @@ class _BarcodeMealScreenState extends ConsumerState<BarcodeMealScreen> {
     try {
       final id = await ref
           .read(mealApiProvider)
-          .createFromBarcode(widget.barcode);
+          .createFromBarcode(
+            widget.barcode,
+            eatenAt: switch (ref.read(addMealPastDayProvider)) {
+              final day? => defaultBarcodeEatenAt(day, DateTime.now()),
+              null => null,
+            },
+          );
       if (mounted) context.pushReplacement(Routes.meal(id));
     } catch (e) {
       if (!mounted) return;

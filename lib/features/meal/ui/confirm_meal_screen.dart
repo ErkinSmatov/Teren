@@ -12,7 +12,9 @@ import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/surface_card.dart';
 import '../../add/data/photo_processing.dart';
 import '../data/meal_api.dart';
+import '../domain/backfill.dart';
 import '../domain/meal_draft.dart';
+import 'widgets/backfill_time_card.dart';
 import 'widgets/grams_stepper.dart';
 
 /// Откуда пришло блюдо на проверку.
@@ -63,6 +65,11 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
   bool _confirming = false;
   bool _done = false;
   String? _photoStorageId;
+
+  /// Прошлый день, если блюдо добавляют задним числом (выбран на главной).
+  late final DateTime? _pastDay = ref.read(addMealPastDayProvider);
+  MealSlot _slot = MealSlot.dinner;
+  TimeOfDay _time = TimeOfDay(hour: MealSlot.dinner.hour, minute: 0);
 
   /// Фото избранного блюда приходит ссылкой с бэкенда.
   String? _photoUrl;
@@ -143,6 +150,10 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
             items: _items,
             description: _description,
             photoStorageId: _photoStorageId,
+            eatenAt: switch (_pastDay) {
+              final day? => buildEatenAt(day, _time.hour, _time.minute),
+              null => null,
+            },
           );
       if (!mounted) return;
       setState(() => _done = true);
@@ -217,6 +228,19 @@ class _ConfirmMealScreenState extends ConsumerState<ConfirmMealScreen> {
                               ColoredBox(color: context.colors.muted),
                         ),
                 ),
+              ),
+              const SizedBox(height: 20),
+            ],
+            if (_pastDay case final day?) ...[
+              BackfillTimeCard(
+                day: day,
+                slot: _slot,
+                time: _time,
+                onSlot: (slot) => setState(() {
+                  _slot = slot;
+                  _time = TimeOfDay(hour: slot.hour, minute: 0);
+                }),
+                onTime: (time) => setState(() => _time = time),
               ),
               const SizedBox(height: 20),
             ],
